@@ -1,7 +1,7 @@
 
 from typing import Annotated
 from pydantic import UUID4, BaseModel, Field
-from sqlalchemy import DateTime
+from datetime import datetime
 
 
 class BaseSchema(BaseModel):
@@ -12,4 +12,4 @@ class BaseSchema(BaseModel):
 
 class OutMixin(BaseModel):
     id: Annotated[UUID4, Field(description='identificador')]
-    created_at: Annotated[DateTime, Field(description='Data de criação')]
+    created_at: Annotated[datetime, Field(description='Data de criação')]

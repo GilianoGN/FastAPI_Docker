@@ -1,9 +1,12 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 from sqlalchemy import ForeignKey, Integer, String, Float, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workout_api.contrib.models import BaseModel
-from workout_api.categoria.models import CategoriaModel
-from workout_api.centro.models import CentroModel
+
+if TYPE_CHECKING:
+    from workout_api.categoria.models import CategoriaModel
+    from workout_api.centro.models import CentroModel
 
 
 class AtletaModel(BaseModel):

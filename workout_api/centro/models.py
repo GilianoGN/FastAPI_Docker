@@ -1,8 +1,11 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 from sqlalchemy import DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from workout_api.contrib.models import BaseModel
-from workout_api.atleta.models import AtletaModel
+
+if TYPE_CHECKING:
+    from workout_api.atleta.models import AtletaModel
 
 
 class CentroModel(BaseModel):
