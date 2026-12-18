@@ -17,4 +17,4 @@ class CentroModel(BaseModel):
     proprietario: Mapped[str] = mapped_column(String(30), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     atleta: Mapped['AtletaModel'] = relationship(
-        back_populates='centros_treinamento')
+        back_populates='centro_treinamento')

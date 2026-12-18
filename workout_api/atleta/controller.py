@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 from fastapi import APIRouter, Body, status, HTTPException
 from pydantic import UUID4
@@ -53,7 +53,7 @@ async def post(
     try:
         atleta_out = AtletaOut(
             id=uuid4(),
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(timezone.utc).replace(tzinfo=None),
             **atleta_in.model_dump()
         )
         atleta_model = AtletaModel(**atleta_out.model_dump(
@@ -65,6 +65,7 @@ async def post(
         db_session.add(atleta_model)
         await db_session.commit()
     except Exception:
+        await db_session.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail='Ocorreu um erro ao inserir os dados no banco.'
@@ -123,12 +124,50 @@ async def update(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f'Atleta não encontrado no id: {id}'
         )
+
     atleta_update = atleta_up.model_dump(exclude_unset=True)
+
+    if 'categoria' in atleta_update:
+        categoria_nome = atleta_update.pop('categoria')['nome']
+        categoria = (
+            await db_session.execute(
+                select(CategoriaModel).filter_by(nome=categoria_nome)
+            )
+        ).scalars().first()
+        if not categoria:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f'A categoria {categoria_nome} não foi encontrada.',
+            )
+        atleta.categoria_id = categoria.pk_id
+
+    if 'centro' in atleta_update:
+        centro_nome = atleta_update.pop('centro')['nome']
+        centro = (
+            await db_session.execute(
+                select(CentroModel).filter_by(nome=centro_nome)
+            )
+        ).scalars().first()
+        if not centro:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f'O centro de treinamento {
+                    centro_nome} não foi encontrado.',
+            )
+        atleta.centro_treinamento_id = centro.pk_id
+
     for key, value in atleta_update.items():
         setattr(atleta, key, value)
 
-    await db_session.commit()
-    await db_session.refresh(atleta)
+    try:
+        await db_session.commit()
+        await db_session.refresh(atleta)
+    except Exception:
+        await db_session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail='Ocorreu um erro ao atualizar os dados no banco.',
+        )
 
     return atleta
 
