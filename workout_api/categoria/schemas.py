@@ -6,7 +6,7 @@ from workout_api.contrib.schemas import BaseSchema, OutMixin
 class CategoriaSchema(BaseSchema):
     nome: Annotated[str, Field(
         description='Nome da Categoria',
-        examples='Scale',
+        examples=['Scale'],
         max_length=10)]
 
 

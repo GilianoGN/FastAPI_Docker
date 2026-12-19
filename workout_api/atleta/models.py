@@ -23,7 +23,7 @@ class AtletaModel(BaseModel):
     categoria: Mapped['CategoriaModel'] = relationship(
         back_populates='atleta', lazy='selectin')
     categoria_id: Mapped[int] = mapped_column(ForeignKey('categorias.pk_id'))
-    centro_treinamento: Mapped['CentroModel'] = relationship(
+    centro: Mapped['CentroModel'] = relationship(
         back_populates='atleta', lazy='selectin')
-    centro_treinamento_id: Mapped[int] = mapped_column(
+    centro_id: Mapped[int] = mapped_column(
         ForeignKey('centros_treinamento.pk_id'))

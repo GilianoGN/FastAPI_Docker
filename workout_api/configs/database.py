@@ -8,6 +8,7 @@ engine = create_async_engine(setting.DB_URL, echo=False)
 async_session = sessionmaker(
     engine, class_=AsyncSession, expire_on_commit=False
 )
+pool_pre_ping=True
 
 
 async def get_session() -> AsyncGenerator:

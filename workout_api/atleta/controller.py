@@ -60,7 +60,7 @@ async def post(
             exclude={'categoria', 'centro'}
         ))
         atleta_model.categoria_id = categoria.pk_id
-        atleta_model.centro_treinamento_id = centro.pk_id
+        atleta_model.centro_id = centro.pk_id
 
         db_session.add(atleta_model)
         await db_session.commit()
@@ -154,7 +154,7 @@ async def update(
                 detail=f'O centro de treinamento {
                     centro_nome} não foi encontrado.',
             )
-        atleta.centro_treinamento_id = centro.pk_id
+        atleta.centro_id = centro.pk_id
 
     for key, value in atleta_update.items():
         setattr(atleta, key, value)

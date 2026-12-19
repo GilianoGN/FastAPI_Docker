@@ -1,9 +1,9 @@
 import asyncio
 from logging.config import fileConfig
-from sqlalchemy.engine import Connection  # type: ignore
-from sqlalchemy import pool  # type: ignore
-from sqlalchemy.ext.asyncio import async_engine_from_config  # type: ignore
-from alembic import context  # type: ignore
+from sqlalchemy.engine import Connection
+from sqlalchemy import pool
+from sqlalchemy.ext.asyncio import async_engine_from_config
+from alembic import context
 from workout_api.contrib.models import BaseModel
 from workout_api.contrib.repository.models import * # noqa
 
@@ -31,18 +31,18 @@ def run_migrations_offline() -> None:
 
 def do_run_migrations(connection: Connection) -> None:
     context.configure(connection=connection, target_metadata=target_metadata)
-    with context.begin_transation():
+    with context.begin_transaction():
         context.run_migrations()
 
 
 async def run_async_migrations() -> None:
     connectable = async_engine_from_config(
-        config.get_section(config.config.ini_section, {}),
+        config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-    async with connectable.connectI() as connection:
-        await connection.run_syn(do_run_migrations)
+    async with connectable.connect() as connection:
+        await connection.run_sync(do_run_migrations)
 
 
 def run_migrations_online() -> None:
